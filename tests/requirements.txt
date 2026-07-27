@@ -1,0 +1,3 @@
+pytest==8.4.2
+rdflib==7.1.4
+pyoxigraph==0.4.11

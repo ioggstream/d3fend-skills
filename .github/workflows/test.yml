@@ -1,0 +1,55 @@
+---
+# This workflow template runs:
+#   - a tox container with tests
+#   - a service container (eg. a database) to be used by tox tests.
+name: Test
+# Controls when the action will run.
+on:
+  # Triggers the workflow on push or pull request events but only for the main branch
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions: {}
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  test:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+    container: python:3.12
+    # This stanza deploys a service container with
+    #   the "rabbit" hostname. This is commented
+    #   to save build time. Uncomment it if you need
+    #   it!
+    # services:
+    #   rabbit:
+    #    image: rabbitmq:3-management
+    #      ports:
+    #      - 5672:5672
+    steps:
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      with:
+        persist-credentials: false
+    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+    #  IMPORTANT!! By default `actions/checkout` just checkouts HEAD, so if you want
+    #              to checkout tags and branches too (eg. to auto-version your deployments)
+    #              you need to pass the `fetch-depth: 0` option. eg
+    #
+    #              uses: actions/checkout@v4
+    #              with:
+    - name: Install uv
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install uv
+
+    - name: Install test dependencies
+      run: |
+        uv pip install --system -r tests/requirements.txt
+
+    - name: Run pytest
+      run: |
+        pytest -q
